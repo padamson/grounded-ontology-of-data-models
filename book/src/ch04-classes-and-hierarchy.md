@@ -27,7 +27,22 @@ SECTION OUTLINE:
   - The grounding pattern (subclass_of to the external URI).
 
 CARRIED-IN DEFERRALS -> this step:
-  (land deferrals from earlier chapters here)
+  [ ] from ch01 cq-09/cq-10: decide whether a schema's release is a
+      separate data model or the same model at a version, and whether an
+      element that persists across releases (wine's verdict rule) is one
+      record or one per release; cq-09's negative needs an element and a
+      release to be separate records joined by a relation
+  [ ] from ch01 (the two prose-only questions, "What is a slot?" and
+      "Which kinds of data model does GODM distinguish?"): the schema
+      answers both, so every class's description is one sentence a tool
+      can print as the term's definition
+  [ ] from ch01 (shared vocabulary for tools): decide whether a tool's
+      surface list (`applies_to` — which surfaces print a term) lives as
+      an annotation in GODM or in a wrapper schema in the consuming tool
+  [ ] from ch01 cq-12 / cq-13: decide how abstraction level (conceptual,
+      logical, physical), world assumption (open-world, closed-world),
+      and slot constraints (identifier, multivalued, pattern) are
+      modeled (enums/slots on DataModel and Slot vs. separate classes)
 
 AUTHORING CHECKLIST:
   [ ] freeze a new godm-yaml-vN listing tag in the same change

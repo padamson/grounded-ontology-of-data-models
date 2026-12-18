@@ -1,15 +1,12 @@
 id: https://w3id.org/godm/
 name: godm
-# The description ships with the artifact, so it states only what the
-# ontology is about and what it is for — domain and purpose. The method
-# (grounded in BFO 2020 / CCO, authored following Ontology Development
-# 101 adapted to LinkML) is self-documenting in the structure below and
-# is the book's story, not the artifact's metadata. Fill in Step 1, then
-# delete this comment: it is instructions, not part of the schema.
-description: |-
-  TODO (Step 1): one or two sentences stating this ontology's domain
-  (what it is about) and purpose (what it is for). Domain and purpose
-  only — no methodology, no grounding claims, no book references.
+# CALLOUT: domain The domain and the purpose settled in this chapter, and nothing else: the artifact carries what it is about and what it is for, while the grounding shows in the prefixes and the method stays in the book.
+description: >-
+  Data models (OWL ontologies, LinkML schemas, JSON Schemas, SHACL
+  shapes graphs, and relational schemas), the elements they are made
+  of, the relations between models, and the datasets that conform to
+  them, so that data-modeling tools and the schemas they process share
+  one vocabulary for what they describe.
 license: https://creativecommons.org/licenses/by/4.0/
 version: 0.1.0-dev
 
@@ -37,6 +34,7 @@ default_range: string
 imports:
   - linkml:types
 
+# CALLOUT: empty Present and empty. No class, slot, or enumeration goes in until a competency question reaches for it.
 classes:
   # Step 4+ populate these.
 

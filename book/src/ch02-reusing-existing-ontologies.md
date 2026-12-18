@@ -33,7 +33,18 @@ SECTION OUTLINE:
   - The grounding-by-URI pattern (prefixes manifest; never imports:).
 
 CARRIED-IN DEFERRALS -> this step:
-  (land deferrals from Chapter 1 here)
+  [ ] from ch01 "What it does not model": survey the ontologies that
+      already cover part of the domain and say what GODM borrows and
+      where it stands alone: CCO's Information Content Entity split and
+      Artifact Model, CCO Database; IAO data set / data format
+      specification; OMG's Ontology Definition Metamodel (ODM); the Data
+      Model Ontology at w3id.org/dmo; DCAT, VoID, PROV-O; the LinkML
+      metamodel and the OWL vocabulary
+  [ ] from ch01 cq-04 (verification as an act): find the CCO act a
+      verification grounds in and how a tool appears as the artifact
+      that performed it (CCO has no software agent); confirm the
+      direction and domain/range of cco:prescribes before leaning on it
+      for conformance
 
 AUTHORING CHECKLIST:
   [ ] IF this step changed the schema, freeze a new godm-yaml-vN tag

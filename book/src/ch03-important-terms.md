@@ -27,7 +27,14 @@ SECTION OUTLINE:
   - (Don't yet sort into classes vs. slots — that's Steps 4-5.)
 
 CARRIED-IN DEFERRALS -> this step:
-  (land deferrals from earlier chapters here)
+  [ ] from ch01 "On iteration": start the term list from the words the
+      competency questions use and the words tools already print
+      (schema, class, slot, enumeration, dataset, instance, conforms);
+      the label a tool prints is the term's name
+  [ ] from ch01 "The domain" / cq-12 / cq-13: include abstraction level
+      (conceptual, logical, physical), world assumption (open-world,
+      closed-world), and constraint facets (identifier, cardinality /
+      multivalued, pattern, referential integrity, containment)
 
 AUTHORING CHECKLIST:
   [ ] IF this step changed the schema, freeze a new godm-yaml-vN tag

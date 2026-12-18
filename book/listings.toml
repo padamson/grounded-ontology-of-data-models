@@ -1,7 +1,13 @@
 version = 1
 
-# Frozen mdbook-listings snapshots are appended here as each chapter
-# advances the schema. Freeze from the book root, e.g.:
-#   cd book && mdbook-listings freeze ../schema/godm.yaml \
-#     --tag godm-yaml-v1 --force
-# Ships empty — no chapter has frozen a listing yet.
+[[listing]]
+tag = "godm-yaml-v1"
+source = "../schema/godm.yaml"
+frozen = "src/listings/godm-yaml-v1.yaml"
+sha256 = "c105f7c16e2f1c7591617c3d2caf46afff53acaf5dde498038c5e766580d9531"
+
+[[listing]]
+tag = "godm-benchmark-v1"
+source = "../data/godm-benchmark.yaml"
+frozen = "src/listings/godm-benchmark-v1.yaml"
+sha256 = "9313d5dbcb49e84d87ca21465d03e1d1e9f45998ece02a696604db7bad157aad"

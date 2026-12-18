@@ -1,0 +1,45 @@
+id: https://w3id.org/godm/
+name: godm
+# CALLOUT: domain The domain and the purpose settled in this chapter, and nothing else: the artifact carries what it is about and what it is for, while the grounding shows in the prefixes and the method stays in the book.
+description: >-
+  Data models (OWL ontologies, LinkML schemas, JSON Schemas, SHACL
+  shapes graphs, and relational schemas), the elements they are made
+  of, the relations between models, and the datasets that conform to
+  them, so that data-modeling tools and the schemas they process share
+  one vocabulary for what they describe.
+license: https://creativecommons.org/licenses/by/4.0/
+version: 0.1.0-dev
+
+prefixes:
+  # The LinkML metamodel and this schema's own namespace
+  linkml: https://w3id.org/linkml/
+  godm: https://w3id.org/godm/
+
+  # Foundational grounding: BFO and CCO
+  obo: http://purl.obolibrary.org/obo/
+  cco: https://www.commoncoreontologies.org/
+
+default_prefix: godm
+# Declared once here, and never repeated per slot: a slot that is a
+# string omits `range:` entirely, so a `range:` line always means the
+# slot differs from the default (an enum, a class, a uri, a number).
+# Every generator resolves the default into the slot definitions at
+# load, so the RDF, the SHACL shapes, and verify all type the slot
+# exactly as an explicit `range: string` would.
+default_range: string
+
+# Only linkml:types is imported. External OWL ontologies (BFO, CCO, ...)
+# are reused by URI via subclass_of plus the prefixes above — never via
+# imports:, which is reserved for other LinkML schemas.
+imports:
+  - linkml:types
+
+# CALLOUT: empty Present and empty. No class, slot, or enumeration goes in until a competency question reaches for it.
+classes:
+  # Step 4+ populate these.
+
+slots:
+  # Step 5+ populate these.
+
+enums:
+  # Step 4+ populate these.

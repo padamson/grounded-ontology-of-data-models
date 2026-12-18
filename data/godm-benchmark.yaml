@@ -1,51 +1,269 @@
-# The competency questions of godm as a cqa benchmark: one record per
+# The competency questions of GODM as a cqa benchmark: one record per
 # question, each pairing the question with the specification of its
 # correct answer over the worked-example graph (Appendix A).
 #
-# Fill this in at Step 1, as the questions are sketched. No record of the
-# worked example exists yet, so an anchor here is a promise: the id a
-# record must be minted under by Step 7. That is the demand-driven build
-# in one file, the questions naming the records the worked example owes.
-# The benchmark verifies against cqa from the start; the cross-graph
-# gates (`[check.cqa]` in panschema.toml) turn on at Step 7, once the
-# graph exists to hold the anchors against.
+# The worked example describes the wine package (padamson/
+# ontology-authoring-template at tag v0.2.1) as data models: the wine
+# LinkML schema and its three releases, the four models panschema 0.6.0
+# derives from it (OWL, SHACL, JSON Schema, Postgres DDL), the elements
+# they are made of, the first migration for a database, and the datasets
+# that do and do not conform to them.
 #
-# A question the schema itself answers (which characteristics to
-# consider, say) has no record to anchor and stays prose. Say so here in
-# a comment rather than inventing one.
+# No record of the worked example exists yet, so every anchor here is a
+# promise: the id a record must be minted under by Step 7. The
+# cross-graph gates (`[check.cqa]` in panschema.toml) turn on at Step 7,
+# once the graph exists to hold the anchors against.
+#
+# Two questions are absent on purpose, because GODM's schema answers
+# them before any instance exists: "What is a slot?" (or any other term
+# a tool prints a definition for) and "Which kinds of data model does
+# GODM distinguish?" There is no record to anchor, so they stay prose.
 id: godm-benchmark
-name: godm competency questions
+name: GODM competency questions
 description: >-
-  The competency questions of the godm ontology, each paired with the
-  specification of its correct answer over the worked-example graph.
+  The competency questions of the GODM ontology, less the two its schema
+  answers, each paired with the specification of its correct answer over
+  the worked-example graph.
 
-# The claims below are about one graph at one version. The schema URI,
-# stated once, is the base every short anchor expands against, and it
-# must equal the schema's `id:`. `target_dataset` names the worked
-# example by its `[[instances]] name` in panschema-publish.toml (added at
-# Step 7). Once `[check.cqa]` is on, the version pins are compared with
-# this package's declared version on every run, so a release the
-# benchmark has not been re-read against fails instead of reading green.
+# CALLOUT: target The claims below are about one graph at one version. Every bare anchor expands against target_schema, so `wine-schema-v0.2.1` names https://w3id.org/godm/wine-schema-v0.2.1, a GODM record about the wine schema and not a wine record.
 target_schema: https://w3id.org/godm/
 target_schema_version: 0.1.0
 target_dataset: worked-example
 target_dataset_version: 0.1.0
 
-# One record per competency question. `answer_kind` names the check a
-# correct answer must survive (a question can carry several, and every
-# kind named is a check that must pass); `expected_anchors` are the
-# records a correct answer must reach, written bare and expanded against
-# target_schema; `expected_citations` (always a subset of the anchors)
-# the ones it must cite; a negative answer states which absence with
-# `unconnected_anchors`. The contract's reference page lists the slots
-# and the rules that tie them together.
-competency_question_answers: []
-#  - id: cq-01
-#    name: <short label>
-#    question: <the question, in the words it would be asked in>
-#    ground_truth: >-
-#      <the correct answer in prose>
-#    answer_kind:
-#      - lookup
-#    expected_anchors:
-#      - <record-id the worked example must mint>
+competency_question_answers:
+  - id: cq-01
+    name: Models derived from the wine schema
+    question: >-
+      Which data models are derived from the wine LinkML schema at
+      v0.2.1, and what language is each written in?
+    ground_truth: >-
+      Four, each generated from it by panschema: an OWL ontology in
+      Turtle, a SHACL shapes graph, a JSON Schema, and a Postgres DDL
+      schema.
+    # CALLOUT: kind The kind names the check a correct answer must survive. A lookup reads one hop from a record: here, the models whose derived-from link lands on the wine schema.
+    answer_kind:
+      - lookup
+    # CALLOUT: anchor Each anchor is a record the worked example owes. None exists yet, so the list is the first inventory of what Appendix A must contain.
+    expected_anchors:
+      - wine-schema-v0.2.1
+      - wine-owl-v0.2.1
+      - wine-shacl-v0.2.1
+      - wine-json-schema-v0.2.1
+      - wine-postgres-v0.2.1
+
+  - id: cq-02
+    name: Schema of the wine worked example
+    question: >-
+      Which schema, at which version, does wine's worked-example dataset
+      conform to?
+    ground_truth: >-
+      The wine LinkML schema at v0.2.1, the release the dataset ships
+      with.
+    answer_kind:
+      - lookup
+    expected_anchors:
+      - wine-worked-example
+      - wine-schema-v0.2.1
+
+  - id: cq-03
+    name: Dataset under another schema
+    question: >-
+      Which dataset in the wine package conforms to a schema other than
+      wine, and to which?
+    ground_truth: >-
+      The benchmark. It conforms to the cqa contract at 0.1.1, a schema
+      the wine package depends on, not to wine.
+    answer_kind:
+      - lookup
+    expected_anchors:
+      - wine-benchmark
+      - cqa-schema-v0.1.1
+
+  - id: cq-04
+    name: Why the dangling-grape dataset fails
+    question: >-
+      Does the dangling-grape dataset conform to the wine schema, and if
+      not, why not?
+    ground_truth: >-
+      No. Verifying it against wine v0.2.1 with panschema 0.6.0 reports
+      one violation: the wine mystery-red names nebbiolo in
+      made_from_grape, and no record in the dataset defines nebbiolo.
+      The answer rests on that verification, not on the dataset alone.
+    answer_kind:
+      - attribution
+    expected_anchors:
+      - wine-dangling-grape
+      - wine-schema-v0.2.1
+      - wine-slot-made-from-grape
+      - verify-wine-dangling-grape
+    # CALLOUT: cite The verification is what the answer rests on, so it is the citation. A finding is the outcome of an act some tool performed, which is the reading of conformance this question commits GODM to.
+    expected_citations:
+      - verify-wine-dangling-grape
+
+  - id: cq-05
+    name: Grounding of the Wine class
+    question: >-
+      Which upstream ontology term is the wine schema's Wine class
+      grounded in, and how?
+    ground_truth: >-
+      CCO's Portion of Processed Material (cco:ont00001084), through
+      subclass_of: Wine is narrower than that term, not identical to it.
+    answer_kind:
+      - lookup
+    expected_anchors:
+      - wine-class-wine
+
+  - id: cq-06
+    name: Relations and attributes of Wine
+    question: >-
+      Which of the Wine class's slots relate a wine to another record,
+      and which hold a value?
+    ground_truth: >-
+      made_from_grape (to Grape, multivalued), maker (to Winery), region
+      (to WineRegion), and vintage (to VintageYear) relate a wine to
+      another record: each one's range is a class. id and name hold a
+      string, the schema's default range, and color, body, flavor, and
+      sugar each hold a value from an enumeration.
+    answer_kind:
+      - comparison
+    expected_anchors:
+      - wine-class-wine
+      - wine-slot-made-from-grape
+      - wine-slot-maker
+      - wine-slot-region
+      - wine-slot-vintage
+      - wine-slot-id
+      - wine-slot-name
+      - wine-slot-color
+      - wine-slot-body
+      - wine-slot-flavor
+      - wine-slot-sugar
+
+  - id: cq-07
+    name: Wine's class in each derived model
+    question: >-
+      What does the wine schema's Wine class become in each model
+      derived from wine v0.2.1?
+    ground_truth: >-
+      The OWL class wine:Wine in the OWL ontology, the node shape
+      wine:WineShape in the SHACL shapes graph, the definition Wine
+      under $defs in the JSON Schema, and the table "wine" in the
+      Postgres schema.
+    answer_kind:
+      - lookup
+    expected_anchors:
+      - wine-class-wine
+      - wine-owl-class-wine
+      - wine-shacl-shape-wine
+      - wine-json-schema-def-wine
+      - wine-postgres-table-wine
+
+  - id: cq-08
+    name: Which derived models keep the verdict rule
+    question: >-
+      Which of the models derived from wine v0.2.1 keep the rule that an
+      exceptional or poor verdict must carry a rationale?
+    ground_truth: >-
+      Only the SHACL shapes graph, which carries the rule as a shape.
+      The OWL ontology and the JSON Schema leave it out, and panschema
+      emits no CHECK constraint for it in the Postgres schema.
+    answer_kind:
+      - comparison
+    expected_anchors:
+      - wine-rule-justified-verdict
+      - wine-shacl-v0.2.1
+      - wine-owl-v0.2.1
+      - wine-json-schema-v0.2.1
+      - wine-postgres-v0.2.1
+
+  - id: cq-09
+    name: The verdict rule at v0.1.0
+    question: >-
+      Was the rule that an exceptional or poor verdict must carry a
+      rationale part of the wine schema at v0.1.0?
+    ground_truth: >-
+      No. The rule first appears at v0.2.0, the release that also added
+      the lowercase kebab-case pattern on id, and v0.2.1 keeps it.
+    answer_kind:
+      - closed-world-negative
+    expected_anchors:
+      - wine-rule-justified-verdict
+      - wine-schema-v0.1.0
+    # CALLOUT: absence A negative says which connection is absent: nothing joins the rule to the v0.1.0 release. Whether an element is one record across releases or one per release is the question this answer forces, and Chapter 4 settles it.
+    unconnected_anchors:
+      - wine-rule-justified-verdict
+      - wine-schema-v0.1.0
+
+  - id: cq-10
+    name: Releases of the wine schema
+    question: >-
+      Which releases of the wine schema exist, in what order, and which
+      constraints did v0.2.0 introduce?
+    ground_truth: >-
+      Three, in sequence: v0.1.0, v0.2.0, and v0.2.1. v0.2.0 added the
+      verdict rule and the lowercase kebab-case pattern on id; v0.2.1
+      added no new class, slot, enumeration, or rule.
+    answer_kind:
+      - comparison
+    expected_anchors:
+      - wine-schema-v0.1.0
+      - wine-schema-v0.2.0
+      - wine-schema-v0.2.1
+      - wine-rule-justified-verdict
+      - wine-slot-id
+
+  - id: cq-11
+    name: First migration for wine
+    question: >-
+      Which migration brings an empty Postgres database to the wine
+      schema at v0.2.1, and what is it derived from?
+    ground_truth: >-
+      V1__wine.sql, the first migration panschema 0.6.0 writes for wine
+      v0.2.1. It is derived from that release and holds the same
+      statements as the Postgres schema derived from it, so it too has
+      no CHECK constraint for the verdict rule.
+    answer_kind:
+      - lookup
+    expected_anchors:
+      - wine-migration-v1
+      - wine-schema-v0.2.1
+      - wine-postgres-v0.2.1
+
+  - id: cq-12
+    name: World assumption and abstraction level of derived models
+    question: >-
+      Which models derived from wine v0.2.1 validate under a
+      closed-world assumption, and which one is a physical model?
+    ground_truth: >-
+      Three operate under a closed-world assumption for validation: the
+      SHACL shapes graph, the JSON Schema, and the Postgres DDL schema.
+      Only the Postgres DDL schema is a physical model; the SHACL shapes
+      graph and the JSON Schema are logical models, and the OWL ontology
+      is a logical model under an open-world assumption.
+    answer_kind:
+      - comparison
+    expected_anchors:
+      - wine-owl-v0.2.1
+      - wine-shacl-v0.2.1
+      - wine-json-schema-v0.2.1
+      - wine-postgres-v0.2.1
+
+  - id: cq-13
+    name: Constraints on Wine's id and made_from_grape slots
+    question: >-
+      What structural and value constraints does wine v0.2.1 enforce on
+      id and made_from_grape?
+    ground_truth: >-
+      id is a globally unique identifier whose value must match the
+      lowercase kebab-case pattern ^[a-z0-9]+(-[a-z0-9]+)*$.
+      made_from_grape is multivalued and references records of class
+      Grape, enforcing referential integrity rather than holding a
+      literal value.
+    answer_kind:
+      - lookup
+    expected_anchors:
+      - wine-schema-v0.2.1
+      - wine-slot-id
+      - wine-slot-made-from-grape
+      - wine-class-grape

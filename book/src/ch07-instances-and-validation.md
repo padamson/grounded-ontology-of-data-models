@@ -59,6 +59,12 @@ SECTION OUTLINE:
     a bare edge cannot.
 
 CARRIED-IN DEFERRALS -> this step:
+  [ ] from ch01 (worked example): the A-box describes the wine package at
+      padamson/ontology-authoring-template tag v0.2.1, plus the Postgres
+      DDL and V1__wine.sql migration panschema 0.6.0 generates from that
+      release; mint a record under every anchor id in godm-benchmark-v1
+      (56 cross-graph references across cq-01..cq-13), or record the
+      anchor change in the chapter that moved it
   [ ] from ch01 (the benchmark): uncomment `[check.cqa]`
       (resolve_against = ["godm"], require_namespace_coverage = true)
       once the A-box is listed under [generate.godm] and published
