@@ -3,16 +3,23 @@ name: Build and publish docs
 on:
   push:
     branches: [main]
+  # A pull request gets the same build and verification as a push, Pages
+  # artifact included, but no deploy. This is what tests a Dependabot PR
+  # before it is merged by hand; the repo itself is trunk-based, so a human
+  # rarely opens one.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Deploys from main queue behind each other and never cancel. A pull
+# request gets a group of its own, and a new push to it cancels the stale
+# run.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Opt the JS-based actions (actions/cache, actions/checkout,
 # actions/upload-artifact, ...) into Node 24 ahead of the June 2026
@@ -26,19 +33,19 @@ env:
   # 0.2.1 is the proof that patch releases are not safe here: it changed
   # rendered output (backticks in a caption became code) within a patch
   # bump, so semver protects nothing for a tool that renders the published
-  # artifact. Keep each value in step with the local binary the README
-  # installs. The two `--git` installs below (panschema, mdbook-admonish)
-  # deliberately resolve branch tips — the dogfood-matrix convention, not
-  # an oversight.
-  MDBOOK_VERSION: "0.5.2"
-  MDBOOK_LISTINGS_VERSION: "0.2.1"
-  WASM_PACK_VERSION: "0.14.0"
+  # artifact. mdbook and wasm-pack get the same exactness from the
+  # install-action SHA (their install step says how), so only a tool that
+  # action's manifest lacks is pinned here. Keep the value in step with the
+  # local binary. The two `--git` installs below (panschema,
+  # mdbook-admonish) deliberately resolve branch tips — the dogfood-matrix
+  # convention, not an oversight.
+  MDBOOK_LISTINGS_VERSION: "0.4.0"
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0    # panschema publish reads all version tags
 
@@ -62,34 +69,50 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
+      # --- Release binaries (mdbook, and wasm-pack for panschema) ---
+
+      - name: Install mdbook and wasm-pack (install-action)
+        # No version on either tool: the action resolves each from a
+        # manifest fixed at its pinned SHA, so the SHA is the tool pin and
+        # Dependabot's weekly actions PR moves it, naming any tool that
+        # moved in its release notes. `fallback: none` fails the step on a
+        # tool the manifest lacks rather than building it through
+        # cargo-binstall. To hold one back, write `mdbook@<version>` with a
+        # comment saying why.
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: mdbook,wasm-pack
+          fallback: none
+
+      - name: Read the installed wasm-pack version
+        id: wasm-pack
+        # Fails rather than write an empty version, which would key the
+        # panschema cache on no wasm-pack at all.
+        run: |
+          version=$(wasm-pack --version)
+          version=${version#wasm-pack }
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       # --- panschema (needs wasm-pack as a build prerequisite) ---
 
       - name: Cache panschema binaries
         id: cache-panschema
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           # panschema (schema docs) and mdbook-panschema (book→schema
           # toolbar link installer) both ship from the one panschema
           # crate, so a single install produces both executables. The
           # `-bins-` key prefix (vs the old `panschema-`) deliberately
           # busts pre-mdbook-panschema cache entries that hold only the
-          # one binary.
+          # one binary. The wasm-pack version is in the key because
+          # wasm-pack builds the viz embedded in panschema: without it, a
+          # wasm-pack bump waits for panschema's main to move before it
+          # takes effect.
           path: |
             ~/.cargo/bin/panschema
             ~/.cargo/bin/mdbook-panschema
-          key: panschema-bins-${{ runner.os }}-${{ steps.panschema.outputs.sha }}
-
-      - name: Cache wasm-pack binary
-        if: steps.cache-panschema.outputs.cache-hit != 'true'
-        id: cache-wasm-pack
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/bin/wasm-pack
-          key: wasm-pack-${{ runner.os }}-${{ env.WASM_PACK_VERSION }}
-
-      - name: Install wasm-pack
-        if: steps.cache-panschema.outputs.cache-hit != 'true' && steps.cache-wasm-pack.outputs.cache-hit != 'true'
-        run: cargo install wasm-pack --version ${{ env.WASM_PACK_VERSION }} --locked
+          key: panschema-bins-${{ runner.os }}-${{ steps.panschema.outputs.sha }}-wasm-pack-${{ steps.wasm-pack.outputs.version }}
 
       - name: Install panschema binaries from main
         if: steps.cache-panschema.outputs.cache-hit != 'true'
@@ -99,22 +122,11 @@ jobs:
             --locked --force \
             panschema
 
-      # --- mdbook + preprocessors ---
-
-      - name: Cache mdbook binary
-        id: cache-mdbook
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo/bin/mdbook
-          key: mdbook-${{ runner.os }}-${{ env.MDBOOK_VERSION }}
-
-      - name: Install mdbook
-        if: steps.cache-mdbook.outputs.cache-hit != 'true'
-        run: cargo install mdbook --version ${{ env.MDBOOK_VERSION }} --locked
+      # --- mdbook preprocessors ---
 
       - name: Cache mdbook-listings binary
         id: cache-mdbook-listings
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/mdbook-listings
           key: mdbook-listings-${{ runner.os }}-${{ env.MDBOOK_LISTINGS_VERSION }}
@@ -129,7 +141,7 @@ jobs:
 
       - name: Cache mdbook-admonish binary
         id: cache-mdbook-admonish
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cargo/bin/mdbook-admonish
           key: mdbook-admonish-${{ runner.os }}-${{ steps.mdbook-admonish.outputs.sha }}
@@ -227,7 +239,7 @@ jobs:
         # produces a `schema/` subdir.
         run: cp -r book/build/* site/
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site/
 
@@ -236,9 +248,15 @@ jobs:
     # GitHub Pages on a private repo requires a paid plan, so on a private
     # instantiation `deploy-pages` 404s and reds the whole run even though
     # `build` — the real verification — passed. Skip deploying while the repo
-    # is private; it resumes automatically if the repo goes public.
-    if: ${{ !github.event.repository.private }}
+    # is private; it resumes automatically if the repo goes public. Skipped
+    # too on a pull request, which only verifies.
+    if: ${{ github.event_name != 'pull_request' && !github.event.repository.private }}
     runs-on: ubuntu-latest
+    # The only job that writes to Pages, so the only one granted it.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

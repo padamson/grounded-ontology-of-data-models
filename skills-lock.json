@@ -1,23 +1,26 @@
 {
-  "version": 1,
   "skills": {
     "mdbook-listings": {
-      "source": "padamson/mdbook-listings",
-      "sourceType": "github",
+      "commit": "795048ed0623c7a1993929be4505f85be283fc29",
+      "computedHash": "757bb1ccca5d919c026c4a016bb9db631fa0a89ed3bea2d4db8a419995b81c9a",
       "skillPath": "skills/mdbook-listings/SKILL.md",
-      "computedHash": "69cb45c4cb7f0ec5e4a8245d7c596aec74e3471a9351d2703398b7185407e63c"
+      "source": "padamson/mdbook-listings",
+      "sourceType": "github"
     },
     "ontology-authoring-advance-step": {
-      "source": "padamson/ontology-authoring-template",
-      "sourceType": "github",
+      "commit": "e22ed22e3ab15e120172ac6d5366aa57b818efec",
+      "computedHash": "af0bdf578ff4888d4b612c06f58319830dacc7a8b7dafdc2d88e2f281a94ec9f",
       "skillPath": "skills/ontology-authoring-advance-step/SKILL.md",
-      "computedHash": "07c0154265dcf829448a2020ce61dd046e32983f388d60f6eff4f290f205e08d"
+      "source": "padamson/ontology-authoring-template",
+      "sourceType": "github"
     },
-    "panschema-development": {
+    "panschema-usage": {
+      "commit": "f0407a4d289b337536e3944e73d9ace4e18a1ba7",
+      "computedHash": "0ef98549636f99912648039ec9132604e49464e8e18527b3426b6a5860bfb3b3",
+      "skillPath": "skills/panschema-usage/SKILL.md",
       "source": "padamson/panschema",
-      "sourceType": "github",
-      "skillPath": "skills/panschema-development/SKILL.md",
-      "computedHash": "07d24e211f7e9fca5869b091b18c1b01a40a41637f285830855309ad6d362621"
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

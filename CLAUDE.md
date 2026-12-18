@@ -55,7 +55,7 @@ conventions on top of the tool:
   `godm-yaml-v<N>`. Each chapter that advances the schema bumps
   the tag so earlier chapters keep pointing at the snapshot they
   froze:
-  `cd book && mdbook-listings freeze ../schema/godm.yaml --tag godm-yaml-v2 --force`
+  `cd book && mdbook-listings freeze ../schema/godm.yaml --tag godm-yaml-v2 --force --update-refs`
 - **Captions never name the artifact.** `show-listing-provenance = true`
   in `book.toml` renders the source path and frozen tag under every
   caption, so a caption that repeats `schema/godm.yaml` or its tag says it twice. A
@@ -91,7 +91,7 @@ will rebuild from the *old* frozen bytes, so callout/listing changes
 won't appear until you re-freeze. The loop:
 
 1. Edit `schema/godm.yaml` (markers and all).
-2. `cd book && mdbook-listings freeze ../schema/godm.yaml --tag <tag> --force`
+2. `cd book && mdbook-listings freeze ../schema/godm.yaml --tag <tag> --force --update-refs`
    (writing `book/src/listings/<tag>.yaml` — itself watched — triggers the rebuild).
 3. Hard-refresh the browser (Cmd+Shift+R) to bust cached CSS/JS/HTML.
 
@@ -131,9 +131,14 @@ need the dependency.
 The published
 docs site (schema HTML + the book) is built and deployed by
 `.github/workflows/docs.yml` via the panschema toolchain on push to
-`main`. A tag push builds nothing on its own: every push to `main`
-republishes each tag listed in `panschema-publish.toml`'s `versions`, so
-push a release tag together with the commit that lists it.
+`main` (and verified without deploying on pull requests). A tag push
+builds nothing on its own: every push to `main` republishes each tag
+listed in `panschema-publish.toml`'s `versions`, so push a release tag
+together with the commit that lists it. `mdbook` and `wasm-pack` are
+installed in CI via SHA-pinned `taiki-e/install-action` (updated weekly
+by `.github/dependabot.yml`); `mdbook-listings` is pinned in `docs.yml`'s
+`env:` block; `panschema` and `mdbook-admonish` install from their branch
+tips.
 
 Math is **opt-in** and not shipped in the stock template: to write `$…$`
 in chapters, enable `mdbook-katex` (pin `0.10.0-alpha`, ordered
@@ -148,7 +153,7 @@ Agent skills are pinned dependencies, the same as the cqa contract.
 
 ```bash
 npx skills add padamson/mdbook-listings -s mdbook-listings -a claude-code -y
-npx skills add padamson/panschema -s panschema-development -a claude-code -y
+npx skills add padamson/panschema -s panschema-usage -a claude-code -y
 npx skills add padamson/ontology-authoring-template \
   -s ontology-authoring-advance-step -a claude-code -y
 ```
@@ -179,6 +184,24 @@ so `.gitignore` ignores the whole `.claude/skills/` directory and
 The Claude Code plugin channel is **not** used for ecosystem skills, and
 this repo carries no `enabledPlugins` for them: two channels on the same
 `main` went stale in opposite directions.
+
+## Manual checks
+
+Checks a session cannot run on its own (sandbox port/network/write limits
+or visual inspection):
+
+- **Rendered book and schema site preview:** run `./scripts/dev.sh` from a
+  plain terminal (binds a local port) and inspect changed chapters by eye —
+  `{{#include}}` listings with provenance lines under each caption,
+  `{{#callout}}` badges, `admonish` blocks, line wrapping, and the
+  book↔schema toolbar link. On schema-changing chapters (Step 4+), also
+  inspect the rendered `panschema` class graph (and instance graph at
+  Step 7) for island nodes and readable labels.
+- **Lockfile check against upstream:** `panschema fetch --check` (requires
+  network; also runs in CI).
+- **Agent skill installs and refreshes:** `npx skills add ...` /
+  `npx skills update -p` (writes `.claude/skills/`, blocked by the
+  sandbox).
 
 ## Conventions
 
